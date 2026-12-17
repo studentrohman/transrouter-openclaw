@@ -1,15 +1,14 @@
-import { transrouterAuth } from "./auth.js";
-import { BASE_URL, ENV_VAR, PROVIDER_ID, PROVIDER_LABEL } from "./config.js";
+import { transrouterAuthOptions } from "./auth.js";
+import { BASE_URL, ENV_VAR, PROVIDER_LABEL, PROVIDER_ID } from "./config.js";
 import { buildStaticProvider, defaultModel } from "./models.js";
 
+/** Provider options for defineSingleProviderPluginEntry (which wires shared live discovery). */
 export const transrouterProvider: any = {
-  id: PROVIDER_ID,
   label: PROVIDER_LABEL,
   docsPath: "/providers/transrouter",
   envVars: [ENV_VAR],
-  auth: [transrouterAuth()],
+  auth: [transrouterAuthOptions],
   catalog: {
-    order: "simple",
     buildProvider: buildStaticProvider,
     buildStaticProvider,
     liveModelDiscovery: true,

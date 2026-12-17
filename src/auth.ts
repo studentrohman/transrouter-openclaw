@@ -1,4 +1,3 @@
-import { createProviderApiKeyAuthMethod } from "openclaw/plugin-sdk/provider-auth";
 import { ENV_VAR, PROVIDER_ID, SEED_MODEL_ID } from "./config.js";
 
 /** Cheap local sanity check; never echoes the key. TransRouter keys look like `sk-td-...`. */
@@ -10,16 +9,15 @@ export function validateTransrouterKey(key: string): string | undefined {
   return undefined;
 }
 
-export const transrouterAuth = () =>
-  createProviderApiKeyAuthMethod({
-    providerId: PROVIDER_ID,
-    methodId: "api-key",
-    label: "TransRouter API key",
-    hint: "Create a key at https://model.transdisiplin.org",
-    optionKey: "transrouterApiKey",
-    flagName: "--transrouter-api-key",
-    envVar: ENV_VAR,
-    promptMessage: "Enter your TransRouter API key",
-    defaultModel: `${PROVIDER_ID}/${SEED_MODEL_ID}`,
-    validateApiKey: validateTransrouterKey,
-  } as any);
+/** Options for createProviderApiKeyAuthMethod; defineSingleProviderPluginEntry builds the method. */
+export const transrouterAuthOptions = {
+  methodId: "api-key",
+  label: "TransRouter API key",
+  hint: "Create a key at https://model.transdisiplin.org",
+  optionKey: "transrouterApiKey",
+  flagName: "--transrouter-api-key",
+  envVar: ENV_VAR,
+  promptMessage: "Enter your TransRouter API key",
+  defaultModel: `${PROVIDER_ID}/${SEED_MODEL_ID}`,
+  validateApiKey: validateTransrouterKey,
+};

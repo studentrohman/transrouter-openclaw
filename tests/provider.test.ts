@@ -10,7 +10,7 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
 describe("registration", () => {
   it("registers exactly one provider with id transrouter", () => {
     const seen: any[] = [];
-    (plugin as any).register({ registerProvider: (x: any) => seen.push(x) });
+    (plugin as any).register({ registerProvider: (x: any) => seen.push(x), registerModelCatalogProvider() {} } as any);
     expect(seen).toHaveLength(1);
     expect(seen[0].id).toBe("transrouter");
     expect(seen[0].label).toBe("TransRouter");
@@ -36,14 +36,16 @@ describe("auth", () => {
   });
   it("accepts sk- keys", () => expect(validateTransrouterKey("sk-td-abc123")).toBeUndefined());
   it("exposes an api-key method", () => {
-    expect(p.auth[0].id).toBe("api-key");
+    expect(p.auth[0].methodId).toBe("api-key");
   });
 });
 
 describe("catalog", () => {
-  it("uses shared live discovery (no custom run that would bypass it)", () => {
-    expect(p.catalog.run).toBeUndefined();
+  it("opts into shared live discovery and the entry wires a catalog run hook", () => {
     expect(p.catalog.liveModelDiscovery).toBe(true);
+    const seen: any[] = [];
+    (plugin as any).register({ registerProvider: (x: any) => seen.push(x), registerModelCatalogProvider() {} } as any);
+    expect(typeof seen[0].catalog.run).toBe("function");
   });
   it("seed is openai-completions on the TransRouter base URL", () => {
     const r = p.catalog.buildProvider();
