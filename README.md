@@ -1,72 +1,111 @@
 # openclaw-transrouter
 
-An independently maintained [OpenClaw](https://github.com/openclaw/openclaw) provider plugin for **TransRouter**.
+An independently maintained [OpenClaw](https://github.com/openclaw/openclaw) provider plugin for **TransRouter**, an OpenAI-compatible LLM router.
 
-> Status: **0.1.0, pre-release.** Verified on OpenClaw 2026.12.14 with a live key: the plugin loads, discovers all models from `GET /v1/models` (27 at test time), and completes agent turns with streaming. Tool calling is verified against the API directly, not yet through an OpenClaw agent turn. Not yet published to ClawHub/npm.
+> **Status: 0.1.0, pre-release. Not yet published to ClawHub or npm.** Everything listed under "Verified" below was exercised against OpenClaw 2026.12.14 with a real TransRouter key.
 
 ## What is TransRouter?
-TransRouter (https://model.transdisiplin.org) is an OpenAI-compatible LLM router with prepaid Rupiah billing. Base URL: `https://model.transdisiplin.org/v1`. Docs: https://model.transdisiplin.org/docs
+TransRouter (https://model.transdisiplin.org) routes requests to many models behind one OpenAI-compatible API with prepaid Rupiah billing. Base URL: `https://model.transdisiplin.org/v1`. Docs: https://model.transdisiplin.org/docs
 
-## Features
-- Registers provider `transrouter` using the official provider plugin SDK (no OpenClaw core changes).
-- API-key onboarding (`--transrouter-api-key`, `TRANSROUTER_API_KEY`, or interactive prompt) using OpenClaw's credential storage and SecretRefs.
-- Live model discovery from `GET /v1/models` (OpenClaw's shared discovery: Bearer auth, 5 s timeout, 60 s cache). New TransRouter models appear without a plugin release.
-- Any model ID works: unknown IDs resolve with conservative defaults (128k context, 8k output, text only).
-- Reuses OpenClaw's built-in `openai-completions` transport; no custom HTTP code.
+## What this plugin does
+- Registers the provider `transrouter` through OpenClaw's provider plugin SDK (`defineSingleProviderPluginEntry`); no OpenClaw core changes.
+- API-key onboarding. OpenClaw stores the credential in its auth store; the plugin never writes or logs it.
+- Live model discovery from `GET /v1/models`: new TransRouter models appear without a plugin release. A one-model seed (`deepseek-flash`) is used if discovery fails.
+- Unknown model IDs resolve with conservative defaults (text only, 128k context, 8k output).
+- Uses OpenClaw's built-in `openai-completions` transport; no custom HTTP code.
 
 ## Requirements
-OpenClaw `>=2026.12.14`, Node 22+, a TransRouter API key. Run `npm run build` first when installing from a source checkout (package installs need compiled `dist/`).
+- OpenClaw `>=2026.12.14`
+- Node.js `>=24.16.0 <25` or `>=26.1.0` (this is OpenClaw's own requirement; CI tests Node 24 and 26)
+- A TransRouter API key (keys start with `sk-`)
 
 ## Installation
-```bash
-openclaw plugins install openclaw-transrouter     # after it is published to ClawHub/npm
-# or from source:
-git clone https://github.com/studentrohman/transrouter-openclaw && cd transrouter-openclaw
-npm install && openclaw plugins install .
-```
-(Check `openclaw plugins --help` for the exact install flags in your version.)
 
-## API key configuration
+### From a source checkout (works today)
 ```bash
-export TRANSROUTER_API_KEY=sk-td-...
-openclaw onboard --transrouter-api-key "$TRANSROUTER_API_KEY"
-# or: openclaw models auth paste-api-key  (stored in OpenClaw's protected store)
+git clone https://github.com/studentrohman/transrouter-openclaw
+cd transrouter-openclaw
+npm ci && npm run build            # package installs need the compiled dist/
+npm pack                           # creates openclaw-transrouter-0.1.0.tgz
+openclaw plugins install ./openclaw-transrouter-0.1.0.tgz --accept-capabilities
+openclaw plugins doctor
 ```
+Installing a packed tarball is the recommended local route. `openclaw plugins install .` from the checkout also loads the plugin but prints a harmless "conflicting child rows" registry warning (see Troubleshooting).
 
-## Model discovery and selection
-Models are listed live from your account. Select one with the normal `provider/model` ref:
+### From ClawHub (after the first release)
 ```bash
-openclaw models list --provider transrouter
+openclaw plugins install openclaw-transrouter
+```
+OpenClaw resolves bare names from ClawHub by default. This will work only after the package is published; it is not published yet.
+
+## Configure your API key
+```bash
+export TRANSROUTER_API_KEY=sk-...
+openclaw onboard --non-interactive --accept-risk \
+  --auth-choice transrouter-api-key --no-install-daemon --skip-channels
+```
+Or run `openclaw onboard` interactively and pick TransRouter (the interactive path has not been exercised in our tests). The key is stored in OpenClaw's auth store, not in `openclaw.json`; the config only records a `transrouter:default` profile with mode `api_key`.
+
+Note: `openclaw onboard` does not accept a `--transrouter-api-key` flag in 2026.12.14; use the environment variable above.
+
+## Select a model
+```bash
 openclaw models set transrouter/deepseek-flash
+openclaw agent --local --agent main -m "Say hello"
 ```
-If discovery fails (network/auth), the plugin falls back to a one-model seed (`deepseek-flash`); you can still type any model ID from `/v1/models`.
+Models are discovered by the Gateway from your account's `/v1/models` listing, so use any returned ID as `transrouter/<id>`.
 
-## Supported capabilities
-| Capability | Status |
+## Verified (OpenClaw 2026.12.14, live key)
+| Capability | Result |
 |---|---|
-| Chat completions + SSE streaming | Verified live against the API (`deepseek-flash`); not yet through an OpenClaw Gateway turn |
-| Tool calling | Verified live on `deepseek-flash` only; other models are not claimed |
-| Reasoning effort | Documented (`reasoning_effort`); per-model levels are in `/v1/models` |
-| Token usage / cost | `usage.cost_idr` returned by TransRouter; OpenClaw cost fields are set to 0 (IDR pricing is not mapped) |
-| Embeddings | Not supported by TransRouter |
+| Install from packed tarball + `plugins doctor` | Pass |
+| Provider registration, API-key onboarding | Pass (non-interactive) |
+| Model discovery through the Gateway | 27 of 27 models listed |
+| Agent turn with SSE streaming | Pass (`deepseek-flash`, `gpt-4o-mini`) |
+| Tool calling in an agent turn | Pass: the agent's `read` tool was called and returned the correct file contents (`deepseek-flash` only) |
+| Token usage and cost | Reported by OpenClaw (`provider-billed`) |
+| Malformed key | Rejected locally; message does not echo the key |
+| Wrong key | HTTP 401 `invalid_api_key`, classified as an auth failure, key not leaked |
+| Unknown model | HTTP 404 `model_not_found` (direct API test) |
+
+Not verified: HTTP 429 rate limiting, 402 balance errors, network-failure behavior, tool calling on models other than `deepseek-flash`, the interactive onboarding wizard.
+
+## Model metadata (what is and is not mapped)
+`GET /v1/models` returns only `id`, `owned_by`, `pricing_idr_per_1m_tokens`, and (for 9 of 27 models) `reasoning_effort.supported`. It does **not** return context window, max output tokens, or image support. Therefore:
+- Context window (128k) and max output (8k) are conservative defaults, not API data.
+- Input is text-only; image support is not claimed.
+- Cost fields are 0: TransRouter prices in IDR, which OpenClaw's USD cost fields cannot represent. TransRouter's `usage.cost_idr` is still available in raw responses.
+- The `reasoning` flag shown by OpenClaw comes from OpenClaw's own heuristics and can disagree with TransRouter's `reasoning_effort` (for example `deepseek-flash` is shown as non-reasoning although the API advertises effort levels). The plugin does not override it.
 
 ## Troubleshooting
-- `401 invalid_api_key`: key missing, wrong, or revoked.
-- `402 insufficient_balance` / `key_cap_exceeded`: top up or raise the key's cap.
-- `404 model_not_found`: model not enabled for your key.
-- `429 rate_limit_exceeded`: 20 req/min per key, 60 per IP; honor `Retry-After`.
+- `401 invalid_api_key`: key missing, wrong, or revoked. OpenClaw shows "Couldn't sign in to the AI service".
+- `402 insufficient_balance` / `key_cap_exceeded`: top up or raise the key's spend cap.
+- `404 model_not_found`: the model is not enabled for your key; list available models with the Gateway.
+- `429 rate_limit_exceeded`: TransRouter allows 20 requests/minute per key and 60 per IP; honor `Retry-After`.
+- `package install requires compiled runtime output`: run `npm run build` before installing from a checkout.
+- Only one model listed: discovery is performed by the Gateway. In our tests the full list came from a running Gateway (`openclaw gateway call models.list`); `openclaw models list` without a running Gateway showed only the seed model.
+- `Plugin "transrouter" package owner ... has conflicting child rows`: appears only when installing a directory (`plugins install .`) in a dev checkout. A clean tarball install does not show it, and `plugins doctor` passes in both cases.
 
 ## Security
-Keys are never hardcoded or logged by this plugin; storage is delegated to OpenClaw. Do not commit `.env` files.
+- The plugin never hardcodes, writes, or logs API keys; storage is delegated to OpenClaw.
+- OpenClaw itself keeps the key in its local auth store (`state/openclaw.sqlite`); protect that directory.
+- Do not commit `.env` files. CI runs without any TransRouter credentials; live tests only run when `TRANSROUTER_API_KEY` is set.
 
 ## Known limitations
-- `GET /v1/models` returns only `id` and IDR pricing (no context window or capability fields), so those use defaults.
-- Tool calling through an OpenClaw agent turn is not yet verified.
-- Installing a local checkout currently logs a registry warning ("conflicting child rows"); the plugin still loads.
-- Context window/pricing metadata comes from defaults unless OpenClaw's discovery can read it from `/v1/models`.
+- Not published to ClawHub/npm yet.
+- Metadata limits described above.
+- `src/sdk-shims.d.ts` declares the `openclaw/plugin-sdk/provider-entry` module because that subpath ships without types in 2026.12.14.
+
+## Development
+```bash
+npm ci
+npm run typecheck && npm run build && npm test
+TRANSROUTER_API_KEY=sk-... npm test        # also runs the live API tests
+npx clawhub package validate .             # ClawHub plugin validation
+```
 
 ## Contributing
-Issues and PRs welcome. Run `npm run typecheck && npm test` (set `TRANSROUTER_API_KEY` to include live tests) before submitting.
+Issues and pull requests are welcome. Please run the commands above before submitting.
 
 ## License
 MIT

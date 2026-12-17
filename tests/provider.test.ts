@@ -63,3 +63,20 @@ describe("catalog", () => {
     }
   });
 });
+
+describe("package metadata", () => {
+  it("runtime entrypoints are built JS inside the published files", async () => {
+    const { existsSync } = await import("node:fs");
+    for (const entry of pkg.openclaw.runtimeExtensions) {
+      expect(entry.endsWith(".js")).toBe(true);
+      expect(existsSync(new URL("../" + entry, import.meta.url))).toBe(true); // run `npm run build` first
+      expect(pkg.files).toContain(entry.replace(/^\.\//, "").split("/")[0]);
+    }
+  });
+  it("declares host compatibility and peer dependency on openclaw", () => {
+    expect(pkg.peerDependencies.openclaw).toBeTruthy();
+    expect(pkg.openclaw.install.minHostVersion).toBeTruthy();
+    expect(pkg.openclaw.compat.pluginApi).toBeTruthy();
+    expect(pkg.engines.node).toBeTruthy();
+  });
+});
