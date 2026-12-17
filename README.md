@@ -4,7 +4,7 @@
 
 An independently maintained [OpenClaw](https://github.com/openclaw/openclaw) provider plugin for **TransRouter**, an OpenAI-compatible LLM router.
 
-> **Status: 0.1.0, pre-release. Not yet published to ClawHub or npm.** Everything listed under "Verified" below was exercised against OpenClaw 2026.12.14 with a real TransRouter key.
+> **Status: pre-release. 0.1.1 is published on ClawHub (`@studentrohman/openclaw-transrouter`) and npm (`openclaw-transrouter`).** Everything listed under "Verified" below was exercised against OpenClaw 2026.12.14 with a real TransRouter key.
 
 ## What is TransRouter?
 TransRouter (https://model.transdisiplin.org) routes requests to many models behind one OpenAI-compatible API with prepaid Rupiah billing. Base URL: `https://model.transdisiplin.org/v1`. Docs: https://model.transdisiplin.org/docs
@@ -34,11 +34,16 @@ openclaw plugins doctor
 ```
 Installing a packed tarball is the recommended local route. `openclaw plugins install .` from the checkout also loads the plugin but prints a harmless "conflicting child rows" registry warning (see Troubleshooting).
 
-### From ClawHub (after the first release)
+### From ClawHub or npm (0.1.1 is published on both)
 ```bash
-openclaw plugins install openclaw-transrouter
+# ClawHub (the package is published under the owner scope)
+openclaw plugins install clawhub:@studentrohman/openclaw-transrouter
+# npm
+openclaw plugins install npm:openclaw-transrouter
 ```
-OpenClaw resolves bare names from ClawHub by default. This will work only after the package is published; it is not published yet.
+Both were verified in a clean, isolated OpenClaw 2026.12.14 state: the plugin installs, `openclaw plugins doctor` passes, and `assets/icon.png` is present. Add `--accept-capabilities` (and `--force` for the npm source) to skip the interactive trust/consent prompts.
+
+The unscoped name `openclaw plugins install openclaw-transrouter` does **not** resolve on ClawHub ("Package not found"); use one of the forms above.
 
 ## Configure your API key
 ```bash
@@ -94,7 +99,7 @@ Not verified: HTTP 429 rate limiting, 402 balance errors, network-failure behavi
 - Do not commit `.env` files. CI runs without any TransRouter credentials; live tests only run when `TRANSROUTER_API_KEY` is set.
 
 ## Known limitations
-- Not published to ClawHub/npm yet.
+- Pre-release (0.x); the API of the plugin may change.
 - Metadata limits described above.
 - `src/sdk-shims.d.ts` declares the `openclaw/plugin-sdk/provider-entry` module because that subpath ships without types in 2026.12.14.
 
