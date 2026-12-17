@@ -2,7 +2,7 @@
 
 An independently maintained [OpenClaw](https://github.com/openclaw/openclaw) provider plugin for **TransRouter**.
 
-> Status: **0.1.0, pre-release.** Mocked unit tests pass, and the TransRouter API behavior (models, chat, SSE streaming, tool calls, 401/404 errors) was verified live. It has not yet been run inside a real OpenClaw Gateway (see [Known limitations](#known-limitations)).
+> Status: **0.1.0, pre-release.** Verified on OpenClaw 2026.12.14 with a live key: the plugin loads, discovers all models from `GET /v1/models` (27 at test time), and completes agent turns with streaming. Tool calling is verified against the API directly, not yet through an OpenClaw agent turn. Not yet published to ClawHub/npm.
 
 ## What is TransRouter?
 TransRouter (https://model.transdisiplin.org) is an OpenAI-compatible LLM router with prepaid Rupiah billing. Base URL: `https://model.transdisiplin.org/v1`. Docs: https://model.transdisiplin.org/docs
@@ -15,7 +15,7 @@ TransRouter (https://model.transdisiplin.org) is an OpenAI-compatible LLM router
 - Reuses OpenClaw's built-in `openai-completions` transport; no custom HTTP code.
 
 ## Requirements
-OpenClaw `>=2026.12.14`, Node 22+, a TransRouter API key.
+OpenClaw `>=2026.12.14`, Node 22+, a TransRouter API key. Run `npm run build` first when installing from a source checkout (package installs need compiled `dist/`).
 
 ## Installation
 ```bash
@@ -61,7 +61,8 @@ Keys are never hardcoded or logged by this plugin; storage is delegated to OpenC
 
 ## Known limitations
 - `GET /v1/models` returns only `id` and IDR pricing (no context window or capability fields), so those use defaults.
-- Not yet loaded in a real OpenClaw Gateway agent turn.
+- Tool calling through an OpenClaw agent turn is not yet verified.
+- Installing a local checkout currently logs a registry warning ("conflicting child rows"); the plugin still loads.
 - Context window/pricing metadata comes from defaults unless OpenClaw's discovery can read it from `/v1/models`.
 
 ## Contributing
