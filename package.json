@@ -21,7 +21,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "validate:pack": "npm pack --dry-run"
   },
   "openclaw": {
     "extensions": [
@@ -37,6 +38,12 @@
     "build": {
       "openclawVersion": "2026.12.14",
       "pluginSdkVersion": "2026.12.14"
+    },
+    "runtimeExtensions": [
+      "./dist/index.js"
+    ],
+    "install": {
+      "minHostVersion": ">=2026.12.14"
     }
   },
   "devDependencies": {
@@ -44,5 +51,22 @@
     "openclaw": "2026.12.14",
     "typescript": "*",
     "vitest": "*"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.12.14"
+  },
+  "homepage": "https://github.com/studentrohman/transrouter-openclaw#readme",
+  "bugs": {
+    "url": "https://github.com/studentrohman/transrouter-openclaw/issues"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "transrouter",
+    "llm",
+    "provider"
+  ],
+  "engines": {
+    "node": ">=24.16.0 <25 || >=26.1.0"
   }
 }
