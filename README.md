@@ -1,5 +1,7 @@
 # openclaw-transrouter
 
+<img src="assets/icon.png" alt="TransRouter logo" width="96" align="right">
+
 An independently maintained [OpenClaw](https://github.com/openclaw/openclaw) provider plugin for **TransRouter**, an OpenAI-compatible LLM router.
 
 > **Status: 0.1.0, pre-release. Not yet published to ClawHub or npm.** Everything listed under "Verified" below was exercised against OpenClaw 2026.12.14 with a real TransRouter key.
