@@ -2,7 +2,7 @@
 
 An independently maintained [OpenClaw](https://github.com/openclaw/openclaw) provider plugin for **TransRouter**.
 
-> Status: **0.1.0, pre-release.** Unit tests with mocks pass. It has not yet been verified against a live TransRouter key or a running OpenClaw Gateway (see [Known limitations](#known-limitations)).
+> Status: **0.1.0, pre-release.** Mocked unit tests pass, and the TransRouter API behavior (models, chat, SSE streaming, tool calls, 401/404 errors) was verified live. It has not yet been run inside a real OpenClaw Gateway (see [Known limitations](#known-limitations)).
 
 ## What is TransRouter?
 TransRouter (https://model.transdisiplin.org) is an OpenAI-compatible LLM router with prepaid Rupiah billing. Base URL: `https://model.transdisiplin.org/v1`. Docs: https://model.transdisiplin.org/docs
@@ -44,8 +44,8 @@ If discovery fails (network/auth), the plugin falls back to a one-model seed (`d
 ## Supported capabilities
 | Capability | Status |
 |---|---|
-| Chat completions + SSE streaming | Provided by TransRouter's documented `/v1/chat/completions`; not yet live-verified through this plugin |
-| Tool calling | Documented by TransRouter (`tools`, `tool_choice`); per-model support varies and is not claimed here |
+| Chat completions + SSE streaming | Verified live against the API (`deepseek-flash`); not yet through an OpenClaw Gateway turn |
+| Tool calling | Verified live on `deepseek-flash` only; other models are not claimed |
 | Reasoning effort | Documented (`reasoning_effort`); per-model levels are in `/v1/models` |
 | Token usage / cost | `usage.cost_idr` returned by TransRouter; OpenClaw cost fields are set to 0 (IDR pricing is not mapped) |
 | Embeddings | Not supported by TransRouter |
@@ -60,12 +60,12 @@ If discovery fails (network/auth), the plugin falls back to a one-model seed (`d
 Keys are never hardcoded or logged by this plugin; storage is delegated to OpenClaw. Do not commit `.env` files.
 
 ## Known limitations
-- No live test against the TransRouter API was run (no key available during development).
+- `GET /v1/models` returns only `id` and IDR pricing (no context window or capability fields), so those use defaults.
 - Not yet loaded in a real OpenClaw Gateway agent turn.
 - Context window/pricing metadata comes from defaults unless OpenClaw's discovery can read it from `/v1/models`.
 
 ## Contributing
-Issues and PRs welcome. Run `npm run typecheck && npm test` before submitting.
+Issues and PRs welcome. Run `npm run typecheck && npm test` (set `TRANSROUTER_API_KEY` to include live tests) before submitting.
 
 ## License
 MIT
