@@ -1,0 +1,23 @@
+{
+  "id": "transrouter",
+  "name": "TransRouter",
+  "description": "TransRouter model provider",
+  "providers": ["transrouter"],
+  "providerNames": { "transrouter": "TransRouter" },
+  "modelCatalog": { "discovery": { "transrouter": "refreshable" } },
+  "setup": { "providers": [{ "id": "transrouter", "envVars": ["TRANSROUTER_API_KEY"] }] },
+  "providerAuthChoices": [
+    {
+      "provider": "transrouter",
+      "method": "api-key",
+      "choiceId": "transrouter-api-key",
+      "choiceLabel": "TransRouter API key",
+      "groupId": "transrouter",
+      "groupLabel": "TransRouter",
+      "cliFlag": "--transrouter-api-key",
+      "cliOption": "--transrouter-api-key <key>",
+      "cliDescription": "TransRouter API key"
+    }
+  ],
+  "configSchema": { "type": "object", "additionalProperties": false }
+}

@@ -1,0 +1,71 @@
+# openclaw-transrouter
+
+An independently maintained [OpenClaw](https://github.com/openclaw/openclaw) provider plugin for **TransRouter**.
+
+> Status: **0.1.0, pre-release.** Unit tests with mocks pass. It has not yet been verified against a live TransRouter key or a running OpenClaw Gateway (see [Known limitations](#known-limitations)).
+
+## What is TransRouter?
+TransRouter (https://model.transdisiplin.org) is an OpenAI-compatible LLM router with prepaid Rupiah billing. Base URL: `https://model.transdisiplin.org/v1`. Docs: https://model.transdisiplin.org/docs
+
+## Features
+- Registers provider `transrouter` using the official provider plugin SDK (no OpenClaw core changes).
+- API-key onboarding (`--transrouter-api-key`, `TRANSROUTER_API_KEY`, or interactive prompt) using OpenClaw's credential storage and SecretRefs.
+- Live model discovery from `GET /v1/models` (OpenClaw's shared discovery: Bearer auth, 5 s timeout, 60 s cache). New TransRouter models appear without a plugin release.
+- Any model ID works: unknown IDs resolve with conservative defaults (128k context, 8k output, text only).
+- Reuses OpenClaw's built-in `openai-completions` transport; no custom HTTP code.
+
+## Requirements
+OpenClaw `>=2026.12.14`, Node 22+, a TransRouter API key.
+
+## Installation
+```bash
+openclaw plugins install openclaw-transrouter     # after it is published to ClawHub/npm
+# or from source:
+git clone https://github.com/studentrohman/transrouter-openclaw && cd transrouter-openclaw
+npm install && openclaw plugins install .
+```
+(Check `openclaw plugins --help` for the exact install flags in your version.)
+
+## API key configuration
+```bash
+export TRANSROUTER_API_KEY=sk-td-...
+openclaw onboard --transrouter-api-key "$TRANSROUTER_API_KEY"
+# or: openclaw models auth paste-api-key  (stored in OpenClaw's protected store)
+```
+
+## Model discovery and selection
+Models are listed live from your account. Select one with the normal `provider/model` ref:
+```bash
+openclaw models list --provider transrouter
+openclaw models set transrouter/deepseek-flash
+```
+If discovery fails (network/auth), the plugin falls back to a one-model seed (`deepseek-flash`); you can still type any model ID from `/v1/models`.
+
+## Supported capabilities
+| Capability | Status |
+|---|---|
+| Chat completions + SSE streaming | Provided by TransRouter's documented `/v1/chat/completions`; not yet live-verified through this plugin |
+| Tool calling | Documented by TransRouter (`tools`, `tool_choice`); per-model support varies and is not claimed here |
+| Reasoning effort | Documented (`reasoning_effort`); per-model levels are in `/v1/models` |
+| Token usage / cost | `usage.cost_idr` returned by TransRouter; OpenClaw cost fields are set to 0 (IDR pricing is not mapped) |
+| Embeddings | Not supported by TransRouter |
+
+## Troubleshooting
+- `401 invalid_api_key`: key missing, wrong, or revoked.
+- `402 insufficient_balance` / `key_cap_exceeded`: top up or raise the key's cap.
+- `404 model_not_found`: model not enabled for your key.
+- `429 rate_limit_exceeded`: 20 req/min per key, 60 per IP; honor `Retry-After`.
+
+## Security
+Keys are never hardcoded or logged by this plugin; storage is delegated to OpenClaw. Do not commit `.env` files.
+
+## Known limitations
+- No live test against the TransRouter API was run (no key available during development).
+- Not yet loaded in a real OpenClaw Gateway agent turn.
+- Context window/pricing metadata comes from defaults unless OpenClaw's discovery can read it from `/v1/models`.
+
+## Contributing
+Issues and PRs welcome. Run `npm run typecheck && npm test` before submitting.
+
+## License
+MIT
