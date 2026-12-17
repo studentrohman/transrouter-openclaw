@@ -10,11 +10,6 @@ export const transrouterProvider: any = {
   auth: [transrouterAuth()],
   catalog: {
     order: "simple",
-    run: async (ctx: any) => {
-      const apiKey = ctx.resolveProviderApiKey(PROVIDER_ID).apiKey;
-      if (!apiKey) return null;
-      return { provider: { ...buildStaticProvider(), apiKey } };
-    },
     buildProvider: buildStaticProvider,
     buildStaticProvider,
     liveModelDiscovery: true,

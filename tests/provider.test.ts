@@ -41,14 +41,15 @@ describe("auth", () => {
 });
 
 describe("catalog", () => {
-  it("returns null without key (missing API key)", async () => {
-    expect(await p.catalog.run({ resolveProviderApiKey: () => ({ apiKey: undefined }) })).toBeNull();
+  it("uses shared live discovery (no custom run that would bypass it)", () => {
+    expect(p.catalog.run).toBeUndefined();
+    expect(p.catalog.liveModelDiscovery).toBe(true);
   });
-  it("returns openai-completions provider on the TransRouter base URL", async () => {
-    const r = await p.catalog.run({ resolveProviderApiKey: () => ({ apiKey: "sk-test" }) });
-    expect(r.provider.api).toBe("openai-completions");
-    expect(r.provider.baseUrl).toBe("https://model.transdisiplin.org/v1");
-    expect(r.provider.models.map((m: any) => m.id)).toContain("deepseek-flash");
+  it("seed is openai-completions on the TransRouter base URL", () => {
+    const r = p.catalog.buildProvider();
+    expect(r.api).toBe("openai-completions");
+    expect(r.baseUrl).toBe("https://model.transdisiplin.org/v1");
+    expect(r.models.map((m: any) => m.id)).toContain("deepseek-flash");
   });
   it("resolves arbitrary model ids dynamically", () => {
     const m = p.resolveDynamicModel({ modelId: "new-model-x" });

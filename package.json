@@ -4,17 +4,40 @@
   "description": "TransRouter provider plugin for OpenClaw",
   "type": "module",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/studentrohman/transrouter-openclaw.git" },
-  "files": ["index.ts", "src", "openclaw.plugin.json", "README.md", "LICENSE", "CHANGELOG.md"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/studentrohman/transrouter-openclaw.git"
+  },
+  "files": [
+    "index.ts",
+    "dist",
+    "src",
+    "openclaw.plugin.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
   },
   "openclaw": {
-    "extensions": ["./index.ts"],
-    "providers": ["transrouter"],
-    "compat": { "pluginApi": ">=2026.12.14", "minGatewayVersion": "2026.12.14" },
-    "build": { "openclawVersion": "2026.12.14", "pluginSdkVersion": "2026.12.14" }
+    "extensions": [
+      "./index.ts"
+    ],
+    "providers": [
+      "transrouter"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.14",
+      "minGatewayVersion": "2026.12.14"
+    },
+    "build": {
+      "openclawVersion": "2026.12.14",
+      "pluginSdkVersion": "2026.12.14"
+    }
   },
   "devDependencies": {
     "@types/node": "*",
