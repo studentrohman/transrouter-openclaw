@@ -4,7 +4,7 @@
 
 An independently maintained [OpenClaw](https://github.com/openclaw/openclaw) provider plugin for **TransRouter**, an OpenAI-compatible LLM router.
 
-> **Status: pre-release. 0.1.1 is published on ClawHub (`@studentrohman/openclaw-transrouter`) and npm (`openclaw-transrouter`).** Everything listed under "Verified" below was exercised against OpenClaw 2026.12.14 with a real TransRouter key.
+> **Status: pre-release. 0.1.2 is published on ClawHub (`@studentrohman/openclaw-transrouter`); npm (`openclaw-transrouter`) carries 0.1.1 until 0.1.2 is published there.** Everything listed under "Verified" below was exercised against OpenClaw 2026.12.14 with a real TransRouter key.
 
 ## What is TransRouter?
 TransRouter (https://model.transdisiplin.org) routes requests to many models behind one OpenAI-compatible API with prepaid Rupiah billing. Base URL: `https://model.transdisiplin.org/v1`. Docs: https://model.transdisiplin.org/docs
@@ -28,13 +28,13 @@ TransRouter (https://model.transdisiplin.org) routes requests to many models beh
 git clone https://github.com/studentrohman/transrouter-openclaw
 cd transrouter-openclaw
 npm ci && npm run build            # package installs need the compiled dist/
-npm pack                           # creates openclaw-transrouter-0.1.0.tgz
-openclaw plugins install ./openclaw-transrouter-0.1.0.tgz --accept-capabilities
+npm pack                           # creates openclaw-transrouter-0.1.2.tgz
+openclaw plugins install ./openclaw-transrouter-0.1.2.tgz --accept-capabilities
 openclaw plugins doctor
 ```
 Installing a packed tarball is the recommended local route. `openclaw plugins install .` from the checkout also loads the plugin but prints a harmless "conflicting child rows" registry warning (see Troubleshooting).
 
-### From ClawHub or npm (0.1.1 is published on both)
+### From ClawHub or npm
 ```bash
 # ClawHub (the package is published under the owner scope)
 openclaw plugins install clawhub:@studentrohman/openclaw-transrouter
@@ -42,6 +42,8 @@ openclaw plugins install clawhub:@studentrohman/openclaw-transrouter
 openclaw plugins install npm:openclaw-transrouter
 ```
 Both were verified in a clean, isolated OpenClaw 2026.12.14 state: the plugin installs, `openclaw plugins doctor` passes, and `assets/icon.png` is present. Add `--accept-capabilities` (and `--force` for the npm source) to skip the interactive trust/consent prompts.
+
+The "Install in OpenClaw" button on the ClawHub page opens the OpenClaw desktop app (`openclaw://` link); without the desktop app, use the commands above.
 
 The unscoped name `openclaw plugins install openclaw-transrouter` does **not** resolve on ClawHub ("Package not found"); use one of the forms above.
 
