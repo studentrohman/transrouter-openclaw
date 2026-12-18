@@ -20,4 +20,9 @@ export const transrouterAuthOptions = {
   promptMessage: "Enter your TransRouter API key",
   defaultModel: `${PROVIDER_ID}/${SEED_MODEL_ID}`,
   validateApiKey: validateTransrouterKey,
+  // After the key is saved, let the user pick any model from the (live-discovered) catalog
+  // instead of silently activating the seed model.
+  wizard: {
+    modelSelection: { promptWhenAuthChoiceProvided: true },
+  },
 };
