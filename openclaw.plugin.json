@@ -34,7 +34,10 @@
       "cliFlag": "--transrouter-api-key",
       "cliOption": "--transrouter-api-key <key>",
       "cliDescription": "TransRouter API key",
-      "optionKey": "transrouterApiKey"
+      "optionKey": "transrouterApiKey",
+      "choiceHint": "Create a key at model.transdisiplin.org",
+      "groupHint": "OpenAI-compatible model router",
+      "appGuidedSecret": true
     }
   ],
   "configSchema": {

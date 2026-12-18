@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Control UI: TransRouter now appears in Settings → Models → Connect with a single "API key" field (`appGuidedSecret`), plus a hint pointing to model.transdisiplin.org. Verified in OpenClaw 2026.12.14: an invalid key is rejected with an error and the field stays masked.
+- Not verified: saving a valid key through the Control UI (no live key available in this run).
+
 ## 0.1.1
 - Add plugin icon at `assets/icon.png` (256x256).
 
