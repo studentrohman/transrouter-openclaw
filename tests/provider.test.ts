@@ -38,6 +38,13 @@ describe("auth", () => {
   it("exposes an api-key method", () => {
     expect(p.auth[0].methodId).toBe("api-key");
   });
+  it("prompts for a model after the key is saved (wizard model selection)", () => {
+    const seen: any[] = [];
+    (plugin as any).register({ registerProvider: (x: any) => seen.push(x), registerModelCatalogProvider() {} } as any);
+    const wiz = seen[0].auth[0].wizard;
+    expect(wiz?.modelSelection?.promptWhenAuthChoiceProvided).toBe(true);
+    expect(wiz?.choiceId).toBe("transrouter-api-key");
+  });
 });
 
 describe("catalog", () => {
